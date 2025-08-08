@@ -2,45 +2,32 @@ import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 import org.gradle.api.tasks.testing.logging.TestLogEvent
 
 plugins {
+    java
     application
-    jacoco
-    checkstyle
-    alias(libs.plugins.lombok)
-    alias(libs.plugins.versions)
-    alias(libs.plugins.shadow)
-    alias(libs.plugins.sonarqube)
 }
 
-group = "io.hexlet"
-version = "1.0-SNAPSHOT"
+java {
+    toolchain {
+        languageVersion.set(JavaLanguageVersion.of(17))
+    }
+}
 
-application { mainClass.set("io.hexlet.Application") }
+tasks.withType<JavaCompile> {
+    options.compilerArgs.addAll(listOf(
+        "--enable-preview",
+        "--add-opens=jdk.compiler/com.sun.tools.javac.code=ALL-UNNAMED"
+    ))
+}
 
-repositories { mavenCentral() }
+repositories {
+    mavenCentral()
+}
 
 dependencies {
-    implementation(libs.commons.lang3)
-    implementation(libs.commons.collections4)
-    testImplementation(platform(libs.junit.bom))
-    testImplementation(libs.junit.jupiter)
-    testRuntimeOnly(libs.junit.platform.launcher)
+    compileOnly("org.projectlombok:lombok:1.18.30")
+    annotationProcessor("org.projectlombok:lombok:1.18.30")
 }
 
-tasks.test {
-    useJUnitPlatform()
-    testLogging {
-        exceptionFormat = TestExceptionFormat.FULL
-        events = setOf(TestLogEvent.FAILED, TestLogEvent.PASSED, TestLogEvent.SKIPPED)
-        showStandardStreams = true
-    }
-}
-
-tasks.jacocoTestReport { reports { xml.required.set(true) } }
-
-sonar {
-    properties {
-        property("sonar.projectKey", "hexlet-boilerplates_java-package")
-        property("sonar.organization", "hexlet-boilerplates")
-        property("sonar.host.url", "https://sonarcloud.io")
-    }
+application {
+    mainClass.set("io.hexlet.App") // Укажите ваш главный класс
 }
